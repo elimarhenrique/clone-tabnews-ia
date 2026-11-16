@@ -1,6 +1,6 @@
 export const metadata = {
-  title: 'Lista de Nomes',
-  description: 'Lista de nomes centralizada',
+  title: 'Em Construção - TabNews',
+  description: 'Estamos reconstruindo o TabNews',
 };
 
 export default function RootLayout({ children }) {
@@ -13,8 +13,10 @@ export default function RootLayout({ children }) {
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'center',
-          fontFamily: 'Arial, sans-serif',
-          backgroundColor: '#f7f9fa',
+          fontFamily:
+            '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+          backgroundColor: '#0d1117',
+          color: '#c9d1d9',
         }}
       >
         {children}
