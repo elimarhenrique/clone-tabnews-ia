@@ -1,41 +1,49 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import dynamic from 'next/dynamic';
+import { useSyncExternalStore } from "react";
+import dynamic from "next/dynamic";
 
-const Confetti = dynamic(() => import('react-confetti'), { ssr: false });
+const Confetti = dynamic(() => import("react-confetti"), { ssr: false });
 
-export default function ConfettiEffect() {
-  const [windowDimension, setWindowDimension] = useState({
-    width: 0,
-    height: 0,
-  });
-  const [isMounted, setIsMounted] = useState(false);
+function subscribe(callback) {
+  window.addEventListener("resize", callback);
+  return () => window.removeEventListener("resize", callback);
+}
 
-  useEffect(() => {
-    setWindowDimension({
+let cachedDimensions = { width: 0, height: 0 };
+
+function getSnapshot() {
+  if (
+    cachedDimensions.width !== window.innerWidth ||
+    cachedDimensions.height !== window.innerHeight
+  ) {
+    cachedDimensions = {
       width: window.innerWidth,
       height: window.innerHeight,
-    });
-    setIsMounted(true);
-
-    const handleResize = () => {
-      setWindowDimension({
-        width: window.innerWidth,
-        height: window.innerHeight,
-      });
     };
+  }
+  return cachedDimensions;
+}
 
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
+const serverSnapshot = { width: 0, height: 0 };
 
-  if (!isMounted) return null;
+function getServerSnapshot() {
+  return serverSnapshot;
+}
+
+export default function ConfettiEffect() {
+  const { width, height } = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot,
+  );
+
+  if (width === 0 || height === 0) return null;
 
   return (
     <Confetti
-      width={windowDimension.width}
-      height={windowDimension.height}
+      width={width}
+      height={height}
       recycle={false}
       numberOfPieces={350}
       gravity={0.15}
