@@ -68,7 +68,7 @@ export default async function HomePage() {
         >
           Estamos neste exato momento reconstruindo o TabNews, um lugar na
           internet para quem trabalha com tecnologia e precisa consumir
-          conteúdos com "valor concreto".
+          conteúdos com &quot;valor concreto&quot;.
         </h1>
 
         <div
