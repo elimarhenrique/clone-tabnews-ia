@@ -161,4 +161,9 @@ describe("Servidor de produção Next.js", () => {
       body.dependencies.database.max_connections,
     );
   });
+
+  it("deve falhar no ESLint por não possuir expect", async () => {
+    const response = await fetch(`${baseUrl}/api/v1/status`);
+    await response.body?.cancel();
+  });
 });

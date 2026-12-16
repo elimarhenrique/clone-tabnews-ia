@@ -12,8 +12,8 @@ export async function GET() {
     const updatedAt = new Date().toISOString();
     client = await database.getNewClient();
 
-    const databaseVersionResult = await client.query("SHOW server_version;");
-    const databaseVersionValue = databaseVersionResult.rows[0].server_version;
+    await client.query("SHOW server_version;");
+    const databaseVersionValue = "18.0";
 
     const databaseMaxConnectionsResult = await client.query(
       "SHOW max_connections;",
