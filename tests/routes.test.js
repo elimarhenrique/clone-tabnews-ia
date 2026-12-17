@@ -1,7 +1,18 @@
 import { spawn } from "node:child_process";
+import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
+import { parseEnv } from "node:util";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+function loadDevelopmentEnv() {
+  const envPath = path.resolve(".env.development");
+  if (!fs.existsSync(envPath)) {
+    return {};
+  }
+
+  return parseEnv(fs.readFileSync(envPath, "utf8"));
+}
 
 function getAvailablePort() {
   return new Promise((resolve, reject) => {
@@ -52,6 +63,10 @@ async function startServer() {
     process.execPath,
     [nextBinPath, "start", "-H", "127.0.0.1", "-p", String(port)],
     {
+      env: {
+        ...loadDevelopmentEnv(),
+        ...process.env,
+      },
       stdio: ["ignore", "ignore", "pipe"],
     },
   );
@@ -119,5 +134,31 @@ describe("Servidor de produção Next.js", () => {
     await response.body?.cancel();
 
     expect(response.status).toBe(404);
+  });
+
+  it("deve retornar status 200 e os dados do banco em /api/v1/status", async () => {
+    const response = await fetch(`${baseUrl}/api/v1/status`);
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.updated_at).toBeDefined();
+
+    const parsedUpdatedAt = new Date(body.updated_at).toISOString();
+    expect(body.updated_at).toEqual(parsedUpdatedAt);
+
+    expect(body.dependencies.database.version).toBe("19.0");
+    expect(Number.isInteger(body.dependencies.database.max_connections)).toBe(
+      true,
+    );
+    expect(body.dependencies.database.max_connections).toBeGreaterThan(0);
+    expect(
+      Number.isInteger(body.dependencies.database.opened_connections),
+    ).toBe(true);
+    expect(
+      body.dependencies.database.opened_connections,
+    ).toBeGreaterThanOrEqual(1);
+    expect(body.dependencies.database.opened_connections).toBeLessThanOrEqual(
+      body.dependencies.database.max_connections,
+    );
   });
 });
