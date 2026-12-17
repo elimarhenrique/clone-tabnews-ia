@@ -23,11 +23,9 @@ export async function GET() {
       10,
     );
 
-    const databaseName = process.env.POSTGRES_DB;
-    const databaseOpenedConnectionsResult = await client.query({
-      text: "SELECT count(*)::int FROM pg_stat_activity WHERE datname = COALESCE($1, current_database());",
-      values: [databaseName ?? null],
-    });
+    const databaseOpenedConnectionsResult = await client.query(
+      "SELECT count(*)::int FROM pg_stat_activity WHERE datname = current_database();",
+    );
     const databaseOpenedConnectionsValue =
       databaseOpenedConnectionsResult.rows[0].count;
 

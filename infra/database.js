@@ -7,22 +7,37 @@ function getSSLValues() {
     };
   }
 
-  return process.env.POSTGRES_SSL === "true";
+  if (process.env.POSTGRES_SSL === "true") {
+    return true;
+  }
+
+  if (process.env.POSTGRES_SSL === "false") {
+    return false;
+  }
+
+  return Boolean(process.env.DATABASE_URL);
 }
 
 /**
- * Creates and connects a new PostgreSQL client using environment configuration.
+ * Creates and connects a new PostgreSQL client, preferring DATABASE_URL over separate credentials.
  * @returns {Promise<Client>} Connected pg Client instance.
  */
 async function getNewClient() {
-  const client = new Client({
-    host: process.env.POSTGRES_HOST,
-    port: Number(process.env.POSTGRES_PORT || 5432),
-    user: process.env.POSTGRES_USER,
-    database: process.env.POSTGRES_DB,
-    password: process.env.POSTGRES_PASSWORD,
-    ssl: getSSLValues(),
-  });
+  const clientConfig = process.env.DATABASE_URL
+    ? {
+        connectionString: process.env.DATABASE_URL,
+        ssl: getSSLValues(),
+      }
+    : {
+        host: process.env.POSTGRES_HOST,
+        port: Number(process.env.POSTGRES_PORT || 5432),
+        user: process.env.POSTGRES_USER,
+        database: process.env.POSTGRES_DB,
+        password: process.env.POSTGRES_PASSWORD,
+        ssl: getSSLValues(),
+      };
+
+  const client = new Client(clientConfig);
 
   await client.connect();
   return client;
