@@ -3,7 +3,7 @@ import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
 import { parseEnv } from "node:util";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 function loadDevelopmentEnv() {
   const envPath = path.resolve(".env.development");
@@ -160,5 +160,18 @@ describe("Servidor de produção Next.js", () => {
     expect(body.dependencies.database.opened_connections).toBeLessThanOrEqual(
       body.dependencies.database.max_connections,
     );
+  });
+
+  it("deve falhar nos checks (variável não usada, mock e expect não executado)", () => {
+    const unusedVariable = "não usada";
+    const mockFn = vi.fn();
+    expect(mockFn).not.toHaveBeenCalled();
+  });
+
+  it("deve falhar porque o expect nunca é executado", () => {
+    const items = [];
+    for (const item of items) {
+      expect(item).toBeDefined();
+    }
   });
 });
